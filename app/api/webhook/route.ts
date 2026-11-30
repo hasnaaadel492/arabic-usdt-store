@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseServer = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+export const dynamic = 'force-dynamic';
 
 interface WebhookPayload {
   orderId?: string;
@@ -13,6 +10,17 @@ interface WebhookPayload {
 
 export async function POST(req: NextRequest) {
   try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+      return NextResponse.json(
+        { error: 'إعدادات Supabase غير مكتملة.' },
+        { status: 500 }
+      );
+    }
+
+    const supabaseServer = createClient(supabaseUrl, supabaseKey);
     const payload: WebhookPayload = await req.json();
     const { orderId, status } = payload;
 

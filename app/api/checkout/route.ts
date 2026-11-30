@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
+export const dynamic = 'force-dynamic';
+
 interface CheckoutItemInput {
   id: string;
   quantity: number;
@@ -14,13 +16,20 @@ interface CheckoutBody {
   items: CheckoutItemInput[];
 }
 
-const supabaseServer = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+function getSupabaseClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('إعدادات Supabase غير مكتملة في متغيرات البيئة.');
+  }
+
+  return createClient(supabaseUrl, supabaseKey);
+}
 
 export async function POST(req: NextRequest) {
   try {
+    const supabaseServer = getSupabaseClient();
     const body: CheckoutBody = await req.json();
     const { customerName, customerPhone, countryCode, address, items } = body;
 
